@@ -12,14 +12,14 @@ def corpus(tmp_path):
     """Provide an empty corpus dir and patch CORPUS_DIR to point at it."""
     root = tmp_path / "corpus"
     root.mkdir()
-    with patch("scripts.create_db.CORPUS_DIR", root):
+    with patch("src.db.create_db.CORPUS_DIR", root):
         yield root
 
 
 @pytest.fixture
 def repo():
     """Patch TaskDatabase so no real DB is touched; expose the instance mock."""
-    with patch("scripts.create_db.TaskDatabase") as db_cls:
+    with patch("src.db.create_db.TaskDatabase") as db_cls:
         yield db_cls.return_value
 
 
