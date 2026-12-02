@@ -11,8 +11,8 @@ from core_utils.constants import (
     MAX_TASK_SCORE,
     SUPPORTED_TASK_TYPES,
 )
-from src.llm.exceptions import OutputValidationError
-from src.llm.schemas import AnswerFeedback, FeedbackResponse
+from llm.exceptions import OutputValidationError
+from llm.schemas import AnswerFeedback, FeedbackResponse
 
 
 def extract_json(text: str) -> dict:

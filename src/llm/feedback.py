@@ -2,9 +2,9 @@
 
 from typing import Any
 
-from src.db.audio_db import AudioFile
-from src.llm.generation import generate_feedback
-from src.llm.schemas import FeedbackResponse
+from db.audio_db import AudioFile
+from llm.generation import generate_feedback
+from llm.schemas import FeedbackResponse
 
 
 class FeedbackEngine:

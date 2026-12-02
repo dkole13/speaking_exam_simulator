@@ -4,14 +4,14 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from core_utils.constants import INTERVIEW, REPETITION
-from src.llm.generation import _add_wer_metrics, _call_model, generate_feedback
-from src.llm.schemas import TaskAnswer
+from llm.generation import _add_wer_metrics, _call_model, generate_feedback
+from llm.schemas import TaskAnswer
 
 
 @pytest.fixture
 def mock_model():
     """Patch get_model() with mock."""
-    with patch("src.llm.generation.get_model") as mock_get:
+    with patch("llm.generation.get_model") as mock_get:
         model = MagicMock()
         model.create_chat_completion.return_value = {
             "choices": [{"message": {"content": "feedback content"}}]
@@ -22,7 +22,7 @@ def mock_model():
 
 @pytest.fixture
 def mock_settings():
-    with patch("src.llm.config.Settings") as s:
+    with patch("llm.config.Settings") as s:
         s.temperature = 0.2
         s.top_k = 50
         s.top_p = 0.9
@@ -47,7 +47,7 @@ def test_returns_stripped_content(mock_model, mock_settings):
 
 
 def test_adds_wer_dict(sample_answers):
-    with patch("src.asr.count_wer") as mock_wer:
+    with patch("asr.count_wer") as mock_wer:
         mock_wer.return_value = (0.5, 2, 0.0, 0.0, 0.5)
         result = _add_wer_metrics(sample_answers)
 
@@ -74,9 +74,9 @@ def test_repetition_uses_wer_metrics(mock_model, mock_settings, sample_answers):
         MagicMock(model_dump=MagicMock(return_value=ans)) for ans in sample_answers
     ]
 
-    with patch("src.llm.generation.FeedbackRequest", return_value=request_mock), \
-         patch("src.llm.generation._add_wer_metrics") as mock_add_wer, \
-         patch("src.llm.generation.build_messages") as mock_build:
+    with patch("llm.generation.FeedbackRequest", return_value=request_mock), \
+         patch("llm.generation._add_wer_metrics") as mock_add_wer, \
+         patch("llm.generation.build_messages") as mock_build:
 
         mock_build.return_value = [{"role": "user", "content": "p"}]
         generate_feedback(REPETITION, sample_answers)
@@ -92,10 +92,10 @@ def test_repetition_uses_wer_metrics(mock_model, mock_settings, sample_answers):
 #         MagicMock(model_dump=MagicMock(return_value=ans)) for ans in sample_answers
 #     ]
 #
-#     with patch("src.llm.schemas.FeedbackRequest", return_value=request_mock), \
-#             patch("src.llm.prompts.build_messages",
+#     with patch("llm.schemas.FeedbackRequest", return_value=request_mock), \
+#             patch("llm.prompts.build_messages",
 #                   return_value=[{"role": "user", "content": "p"}]), \
-#             patch("src.llm.validators.validate_feedback",
+#             patch("llm.validators.validate_feedback",
 #                   return_value={"ok": True}) as mock_validate:
 #         generate_feedback(task_type, sample_answers)
 #
