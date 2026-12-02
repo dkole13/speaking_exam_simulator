@@ -108,12 +108,12 @@ def generate_feedback(task_type: str, answers: list[dict[str, Any]]):
         normalized_answers = [answer.model_dump() for answer in request.answers]
         model_answers = normalized_answers
 
-        if request.task_type.value == REPETITION:
+        if request.task_type == REPETITION:
             logger.info("Calculating WER metrics for repetition task.")
             model_answers = _add_wer_metrics(normalized_answers)
             logger.info("WER metrics calculated successfully.")
 
-        messages = build_messages(task_type=request.task_type.value, answers=model_answers)
+        messages = build_messages(task_type=request.task_type, answers=model_answers)
 
         logger.debug("Prompt messages built successfully.")
 
