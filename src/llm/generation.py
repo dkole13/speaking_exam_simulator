@@ -1,16 +1,15 @@
 """Generate and validate LLM feedback for submitted answers."""
 
+import logging
 from typing import Any
 
-import logging
+from asr import count_wer
 from core_utils.constants import REPETITION
-from src.asr import count_wer
-from src.llm.config import settings
-from src.llm.exceptions import GenerationError
-from src.llm.model import get_model
-from src.llm.prompts import build_messages
-from src.llm.schemas import FeedbackRequest, TaskAnswer
-
+from llm.config import settings
+from llm.exceptions import GenerationError
+from llm.model import get_model
+from llm.prompts import build_messages
+from llm.schemas import FeedbackRequest, TaskAnswer
 
 logger = logging.getLogger(__name__)
 
@@ -131,5 +130,5 @@ def generate_feedback(task_type: str, answers: list[dict[str, Any]]):
         return raw_response
 
     except Exception:
-        logger.exception("Feedback generation failed: task_type=%s",task_type)
+        logger.exception("Feedback generation failed: task_type=%s", task_type)
         raise
