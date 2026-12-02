@@ -4,7 +4,7 @@ import json
 from typing import Any
 
 from core_utils.constants import INTERVIEW, REPETITION
-from src.llm.prompt_templates import (
+from llm.prompt_templates import (
     LISTEN_AND_REPEAT_PROMPT,
     TAKE_AN_INTERVIEW_PROMPT,
 )

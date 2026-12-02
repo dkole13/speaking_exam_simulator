@@ -1,7 +1,3 @@
-[build-system]
-requires = ['uv_build==0.13.7']
-build-backend = 'uv_build'
-
 [tool.uv]
 package = false
 
@@ -33,8 +29,8 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ['tests']
-pythonpath = ["."]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
 
 [tool.mypy]
 strict = true
