@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 
-from core_utils.constants import AUDIO_EXTENSIONS
+from src.core_utils.constants import AUDIO_EXTENSIONS
 from scripts.create_db import create_db
 
 AUDIO_EXT = next(iter(AUDIO_EXTENSIONS))

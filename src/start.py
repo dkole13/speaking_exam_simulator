@@ -6,8 +6,8 @@ from nemo.utils.nemo_logging import Logger
 from core_utils.constants import ANSWERS_DIR, DB_PATH
 from core_utils.logging_config import setup_logging
 from core_utils.timestamps import ASRTimestampsTypes
+from scripts.create_db import create_db
 from src.asr.transcript import ASRModule
-from src.db.create_db import create_db
 from src.llm.generation import generate_feedback
 
 
