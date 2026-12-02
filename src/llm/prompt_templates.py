@@ -28,6 +28,7 @@ LISTEN_AND_REPEAT_PROMPT = {
         - db_task - исходное предложение из базы данных;
         - answer_text - расшифровка ответа пользователя с помощью ASR;
         - wer - метрики Word Error Rate.
+        - timestamps - паузы в речи пользователя.
 
         Ответы пользователя:
         {answers}
@@ -56,9 +57,7 @@ LISTEN_AND_REPEAT_PROMPT = {
                   }}
               }},
             }}
-          ],
-          "total_score": 28,
-          "max_score": 35
+          ]
         }}
         """,
 }
@@ -88,6 +87,7 @@ TAKE_AN_INTERVIEW_PROMPT = {
         - answer_id - идентификатор ответа;
         - db_task - исходное предложение из базы данных;
         - answer_text - расшифровка ответа пользователя с помощью ASR.
+        - timestamps - паузы в речи пользователя.
 
         Ответы пользователя:
         {answers}
@@ -122,9 +122,7 @@ TAKE_AN_INTERVIEW_PROMPT = {
                   }}
               }},
             }}
-          ],
-          "total_score": сумма баллов за каждый ответ,
-          "max_score": 20
+          ]
         }}
         """,
 }

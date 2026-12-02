@@ -55,8 +55,6 @@ def _normalize_task_type(task_type: str) -> str:
     Raises:
         OutputValidationError: If the task type is unsupported.
     """
-    if hasattr(task_type, "value"):
-        task_type = task_type.value
     if task_type not in SUPPORTED_TASK_TYPES:
         raise OutputValidationError(f"Unsupported task type: {task_type}.")
     return task_type
@@ -92,7 +90,7 @@ def _validate_task_type(result: FeedbackResponse, expected_task_type: str) -> No
     Raises:
         OutputValidationError: If the task types do not match.
     """
-    actual_task_type = result.task_type.value
+    actual_task_type = result.task_type
 
     if actual_task_type != expected_task_type:
         raise OutputValidationError(f"Wrong task_type: expected {expected_task_type}, got {actual_task_type}.")
