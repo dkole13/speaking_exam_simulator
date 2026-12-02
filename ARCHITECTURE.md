@@ -9,6 +9,9 @@ speaking_exam_simulator/
 │       └── main.yml                 # GitHub Actions workflow for automated checks.
 ├── models/                          # Directory for uploaded models.
 │   └── .gitkeep
+├── scripts/
+│   ├── __init__.py                  # Scripts module initialization.
+│   └── create_db.py                 # Creates and populates the SQLite database from the task corpus.
 ├── src/                             # Sources root.
 │   ├── asr/                         
 │   │   ├── __init__.py              # ASR module initialization.
@@ -17,10 +20,11 @@ speaking_exam_simulator/
 │   │   └── wer.py                   # Normalize transcribed text and counts Word Error Rate.
 │   ├── db/
 │   │   ├── __init__.py              # Database module initialization.
-│   │   ├── audio_db.py              # Defines database operations and audio task data structures.
-│   │   └── create_db.py             # Creates and populates the SQLite database from the task corpus.
+│   │   └── audio_db.py              # Defines database operations and audio task data structures.
 │   ├── core_utils/
+│   │   ├── __init__.py              # Core utils module initialization.
 │   │   ├── constants.py             # Project-wide constants and default configuration values.
+│   │   ├── logging_config.py        # Contains setup for logging.
 │   │   └── timestamps.py            # Class Timestamps types for ASR model.
 │   ├── llm/
 │   │   ├── __init__.py              # LLM module initialization.
