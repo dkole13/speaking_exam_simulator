@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from src.asr import transcript
+from asr import transcript
 from core_utils.timestamps import ASRTimestampsTypes
 
 
