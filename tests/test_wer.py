@@ -33,18 +33,23 @@ def test_count_wer_without_formatting(mock_wer):
         format_output=False,
     )
 
-    assert result == (0.25, 4, 0.25, 0.0, 0.25)
+    assert result == {
+            "wer": 0.25,
+            "n_words": 4,
+            "ins_rate": 0.25,
+            "del_rate": 0.0,
+            "sub_rate": 0.25,
+    }
 
 
 def test_count_wer_with_formatting(mock_wer):
-    output, metrics = wer.count_wer(
+    output = wer.count_wer(
         "Hello world",
         "Hello the world",
     )
 
     assert "WER = 0.25" in output
     assert "total_words = 4" in output
-    assert metrics == (4, 0.25, 0.0, 0.25)
 
 
 def test_count_wer_normalizes_inputs(monkeypatch):
