@@ -41,7 +41,7 @@ if __name__ == "__main__":
     interview_audios = glob.glob(str(ANSWERS_DIR / "1.*.wav"))
 
     asr = ASRModule()
-    timestamp_type = ASRTimestampsTypes.SEGMENT
+    timestamp_type = ASRTimestampsTypes.FULL_TEXT
 
     repetition_formatted_tasks = []
     for i, (audio, task) in enumerate(zip(repetition_audios, repetition_tasks, strict=False)):
