@@ -1,6 +1,7 @@
 """Pydantic schemas for task input and generated speaking feedback."""
 
 from enum import Enum
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -38,6 +39,7 @@ class TaskAnswer(BaseModel):
     answer_id: int = Field(ge=1)
     db_task: str = Field(min_length=1)
     answer_text: str = Field(description="ASR transcript for this answer; may be empty if no speech was recognized.")
+    pauses: dict[str, Any] = Field(default_factory=dict)
 
 
 class FeedbackRequest(BaseModel):
