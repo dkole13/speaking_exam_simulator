@@ -3,9 +3,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from core_utils.constants import INTERVIEW, REPETITION
-from llm.generation import _add_wer_metrics, _call_model, generate_feedback
-from llm.schemas import TaskAnswer
+from src.core_utils.constants import INTERVIEW, REPETITION
+from src.llm.generation import _add_wer_metrics, _call_model, generate_feedback
+from src.llm.schemas import TaskAnswer
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def mock_model():
 
 @pytest.fixture
 def mock_settings():
-    with patch("llm.config.Settings") as s:
+    with patch("llm.config.settings") as s:
         s.temperature = 0.2
         s.top_k = 50
         s.top_p = 0.9
