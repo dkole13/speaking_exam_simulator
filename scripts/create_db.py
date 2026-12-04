@@ -33,7 +33,7 @@ def create_db():
 
     for task_dir in sorted(CORPUS_DIR.iterdir()):
         if not task_dir.is_dir():
-            logger.info(f"The directory {task_dir} does not exist.")
+            logger.info(f"Skipping unknown task type directory: {task_dir}")
             continue
         if task_dir.name == "0":
             task_type = REPETITION
@@ -42,12 +42,12 @@ def create_db():
             task_type = INTERVIEW
             id_task_type = 1
         else:
-            logger.info("Undefined directory name.")
+            logger.info(f"Skipping unknown task type directory: {task_dir}")
             continue
 
         for group_dir in sorted(task_dir.iterdir()):
             if not group_dir.is_dir():
-                logger.info(f"The directory {group_dir} does not exist.")
+                logger.info(f"Skipping non-directory entry: {group_dir}")
                 continue
             id_group = int(group_dir.name)
 
@@ -74,6 +74,8 @@ def create_db():
     if audio_files_to_insert:
         repo.add_many(audio_files_to_insert)
         logger.info("Database is filled!")
+    else:
+        logger.info("No audio files found. Database remains empty.")
 
 
 if __name__ == "__main__":
