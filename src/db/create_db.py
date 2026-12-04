@@ -72,9 +72,9 @@ def create_db():
 
                 audio_files_to_insert.append(audio_obj)
 
-        if audio_files_to_insert:
-            repo.add_many(audio_files_to_insert)
-            logger.info('Database is filled!')
+    if audio_files_to_insert:
+        repo.add_many(audio_files_to_insert)
+        logger.info('Database is filled!')
 
 
 if __name__ == "__main__":
