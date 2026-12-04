@@ -11,7 +11,6 @@ from scripts.create_db import create_db
 from src.asr.transcript import ASRModule
 from src.llm.generation import generate_feedback
 
-
 def select_sample_tasks():
     """Select first task for each task type for demo."""
     conn = sl.connect(DB_PATH)

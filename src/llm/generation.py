@@ -1,15 +1,16 @@
 """Generate and validate LLM feedback for submitted answers."""
 
 import logging
+import json
 from typing import Any
 
 from asr import count_wer
-from core_utils.constants import REPETITION
+from core_utils.constants import REPETITION, MAX_ANSWER_SCORE, MAX_TASK_SCORE, INTERVIEW
 from llm.config import settings
 from llm.exceptions import GenerationError
 from llm.model import get_model
 from llm.prompts import build_messages
-from llm.schemas import FeedbackRequest, TaskAnswer, FeedbackResponse
+from llm.schemas import FeedbackRequest, TaskAnswer, FeedbackResponse, AnswerFeedback
 from llm.validators import validate_feedback
 
 logger = logging.getLogger(__name__)
@@ -68,16 +69,30 @@ def _enforce_empty_answer_scores(
         Feedback with zero scores for empty answers
         and a recalculated total score.
     """
-    empty_answer_ids = {answer["answer_id"] for answer in source_answers if not answer["answer_text"].strip()}
+    generated_answers = {answer.answer_id: answer for answer in feedback.answers}
+    answer_feedbacks = []
 
-    updated_answers = [answer.model_copy(update={"answer_score": 0}) if answer.answer_id in empty_answer_ids
-                       else answer for answer in feedback.answers]
+    for source in source_answers:
+        answer_id = source["answer_id"]
+        answer_text = source.get("answer_text", "")
 
-    total_score = sum(answer.answer_score for answer in updated_answers)
+        if not answer_text.strip():
+            answer_feedbacks.append(
+                AnswerFeedback(
+                    answer_id=answer_id,
+                    db_task=source["db_task"],
+                    student_answer=answer_text,
+                    answer_score=0,
+                    criteria={},
+                )
+            )
+        else:
+            answer_feedbacks.append(generated_answers[answer_id])
+    total_score = sum(answer.answer_score for answer in answer_feedbacks)
 
     return feedback.model_copy(
         update={
-            "answers": updated_answers,
+            "answers": answer_feedbacks,
             "total_score": total_score,
         }
     )
@@ -103,6 +118,8 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
         answer_feedbacks = []
         if request.task_type == REPETITION:
             for answer in normalized_answers:
+                if not answer["answer_text"].strip():
+                    continue
                 answer["wer"] = count_wer(
                     hypothesis=answer["answer_text"],
                     reference=answer["db_task"],
@@ -110,7 +127,9 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
                 )
                 messages = build_messages(task_type=request.task_type, answers=[answer])
                 logger.debug("Prompt messages built for repetition answer_id=%s.",answer["answer_id"])
+                logger.info("Messages sent to LLM:\n%s",json.dumps(messages, ensure_ascii=False, indent=2))
                 raw_response = _call_model(messages)
+                logger.info("Raw LLM response:\n%s", raw_response)
                 feedback = validate_feedback(
                     raw_text=raw_response,
                     expected_task_type=request.task_type,
@@ -120,7 +139,9 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
         else:
             messages = build_messages(task_type=request.task_type, answers=normalized_answers,)
             logger.debug("Prompt messages built successfully.")
+            logger.info("Messages sent to LLM:\n%s", json.dumps(messages, ensure_ascii=False, indent=2))
             raw_response = _call_model(messages)
+            logger.info("Raw LLM response:\n%s", raw_response)
             feedback = validate_feedback(
                 raw_text=raw_response,
                 expected_task_type=request.task_type,
@@ -133,11 +154,11 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
             task_type=request.task_type,
             answers=answer_feedbacks,
             total_score=total_score,
-            max_score=len(answer_feedbacks) * 5,
+            max_score=MAX_TASK_SCORE[REPETITION] if request.task_type == REPETITION else MAX_TASK_SCORE[INTERVIEW],
         )
         feedback = _enforce_empty_answer_scores(feedback=feedback, source_answers=normalized_answers)
         logger.info("Feedback generated successfully: score=%d/%d",feedback.total_score, feedback.max_score)
-        return feedback
+        return feedback.model_dump_json(indent=4)
 
     except Exception:
         logger.exception("Feedback generation failed: task_type=%s", task_type)

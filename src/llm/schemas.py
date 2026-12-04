@@ -55,21 +55,6 @@ class FeedbackRequest(BaseModel):
     answers: list[TaskAnswer]
 
 
-class Criterion(BaseModel):
-    """
-    Evaluation of a single criterion.
-
-    Attributes:
-        comment: Feedback explaining the evaluation.
-        evidence: Supporting text excerpts or observations. Defaults to an empty list.
-    """
-
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-    comment: str
-    evidence: list[str] = Field(default_factory=list)
-
-
 class AnswerFeedback(BaseModel):
     """
     Generated feedback for one answer within a speaking task.
@@ -88,7 +73,7 @@ class AnswerFeedback(BaseModel):
     db_task: str
     student_answer: str
     answer_score: int = Field(ge=MIN_ANSWER_SCORE, le=MAX_ANSWER_SCORE)
-    criteria: dict[str, Criterion]
+    criteria: dict[str, str]
 
 
 class FeedbackResponse(BaseModel):
