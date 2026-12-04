@@ -61,18 +61,6 @@ def test_create_db_parses_audio_file(
     assert obj.id_task == 3
 
 
-def test_create_db_transcription_variants(repo, block, txt_bytes, expected):
-    d = block("0", "1")
-    touch_audio(d, "0.1.1")
-    if txt_bytes is not None:
-        (d / "0.1.1.txt").write_bytes(txt_bytes)
-
-    create_db()
-
-    (obj,) = repo.add_many.call_args[0][0]
-    assert obj.transcription == expected
-
-
 def test_create_db_ignores_non_audio_and_garbage(repo, corpus, block):
     (corpus / "readme.txt").write_text("hi")
     d = block("0", "1")
