@@ -1,5 +1,6 @@
 """Parse model output and validate feedback structure and consistency."""
 
+import logging
 import json
 import re
 from typing import Any
@@ -8,14 +9,18 @@ from pydantic import ValidationError
 
 from core_utils.constants import (
     ANSWERS_PER_TASK,
-    MAX_TASK_SCORE,
     SUPPORTED_TASK_TYPES,
+    MAX_TASK_SCORE,
+    REPETITION,
+    INTERVIEW,
 )
 from llm.exceptions import OutputValidationError
 from llm.schemas import AnswerFeedback, FeedbackResponse
 
+logger = logging.getLogger(__name__)
 
-def extract_json(text: str) -> dict:
+
+def extract_json(text: str) -> dict | None:
     """
     Parse raw JSON, tolerating accidental Markdown fences or surrounding text.
 
@@ -34,12 +39,19 @@ def extract_json(text: str) -> dict:
     cleaned = re.sub(r"\s*```$", "", cleaned)
 
     try:
-        return json.loads(cleaned)
+        data = json.loads(cleaned)
     except json.JSONDecodeError:
         start = cleaned.find("{")
         end = cleaned.rfind("}")
         if start < 0 or end <= start:
             raise OutputValidationError("Model output does not contain a JSON object.") from None
+        try:
+            data = json.loads(cleaned[start:end + 1])
+        except json.JSONDecodeError as exc:
+            raise OutputValidationError(f"Could not parse JSON from model output: {exc}") from exc
+    if not isinstance(data, dict):
+        raise OutputValidationError("Model output must be a JSON object.")
+    return data
 
 
 def _normalize_task_type(task_type: str) -> str:
@@ -55,19 +67,18 @@ def _normalize_task_type(task_type: str) -> str:
     Raises:
         OutputValidationError: If the task type is unsupported.
     """
-    if hasattr(task_type, "value"):
-        task_type = task_type.value
     if task_type not in SUPPORTED_TASK_TYPES:
         raise OutputValidationError(f"Unsupported task type: {task_type}.")
     return task_type
 
 
-def _parse_feedback(data: dict) -> FeedbackResponse:
+def _parse_feedback(data: dict, task_type: str) -> FeedbackResponse:
     """
     Validate the structure of the generated feedback.
 
     Args:
         data: Parsed JSON object returned by the model.
+        task_type: Task type of user answer.
 
     Returns:
         Validated FeedbackResponse instance.
@@ -76,6 +87,13 @@ def _parse_feedback(data: dict) -> FeedbackResponse:
         OutputValidationError: If the data does not match the schema.
     """
     try:
+        data = data.copy()
+        answers = data.get("answers")
+        if not isinstance(answers, list):
+            raise OutputValidationError("Feedback must contain an answers list.")
+        data["total_score"] = sum(answer.get("answer_score", 0) for answer in answers
+                                  if isinstance(answer, dict))
+        data["max_score"] = MAX_TASK_SCORE[REPETITION] if task_type == REPETITION else MAX_TASK_SCORE[INTERVIEW]
         return FeedbackResponse.model_validate(data)
     except ValidationError as exc:
         raise OutputValidationError(f"Feedback schema validation failed: {exc}") from exc
@@ -92,57 +110,32 @@ def _validate_task_type(result: FeedbackResponse, expected_task_type: str) -> No
     Raises:
         OutputValidationError: If the task types do not match.
     """
-    actual_task_type = result.task_type.value
+    actual_task_type = result.task_type
 
     if actual_task_type != expected_task_type:
         raise OutputValidationError(f"Wrong task_type: expected {expected_task_type}, got {actual_task_type}.")
 
 
-def _validate_answer_count(result: FeedbackResponse, expected_task_type: str) -> None:
+def _validate_answer_count(result: FeedbackResponse, expected_task_type: str, expected_count: int | None = None) -> None:
     """
     Check the number of answers in the generated feedback.
 
     Args:
         result: Validated feedback response.
+        expected_count: Expected number of answers in the generated feedback.
         expected_task_type: Task type determining the required count.
 
     Raises:
         OutputValidationError: If the number of answers is incorrect.
     """
-    expected_count = ANSWERS_PER_TASK[expected_task_type]
+    if expected_count is None:
+        expected_count = ANSWERS_PER_TASK[expected_task_type]
     actual_count = len(result.answers)
     if actual_count != expected_count:
         raise OutputValidationError(f"Incorrect number of answers: expected {expected_count}, got {actual_count}.")
 
 
-def _validate_scores(result: FeedbackResponse, expected_task_type: str) -> None:
-    """
-    Validate the maximum and total task scores.
-
-    Args:
-        result: Validated feedback response.
-        expected_task_type: Task type determining the maximum score.
-
-    Raises:
-        OutputValidationError: If max_score or total_score is incorrect.
-    """
-    expected_max_score = MAX_TASK_SCORE[expected_task_type]
-    if result.max_score != expected_max_score:
-        raise OutputValidationError(f"Incorrect max_score: expected {expected_max_score}, got {result.max_score}.")
-
-    calculated_total = sum(answer.answer_score for answer in result.answers)
-    if result.total_score != calculated_total:
-        raise OutputValidationError(
-            f"Incorrect total_score: model returned {result.total_score}, "
-            f"but the sum of answer scores is {calculated_total}."
-        )
-
-
-def _validate_source_answers(
-    result: FeedbackResponse,
-    expected_answers: list[dict[str, Any]],
-    expected_task_type: str,
-) -> None:
+def _validate_source_answers(result: FeedbackResponse, expected_answers: list[dict[str, Any]]) -> None:
     """
     Compare generated feedback with the original input answers.
 
@@ -152,23 +145,16 @@ def _validate_source_answers(
     Args:
         result: Validated feedback response.
         expected_answers: Original answers supplied to the model.
-        expected_task_type: Task type determining the required count.
 
     Raises:
         OutputValidationError: If the input count or any answer data
             differs from the generated feedback.
     """
-    expected_count = ANSWERS_PER_TASK[expected_task_type]
-    if len(expected_answers) != expected_count:
-        raise OutputValidationError(
-            f"Input must contain exactly {expected_count} answers for task '{expected_task_type}'."
-        )
-
     for generated, source in zip(result.answers, expected_answers, strict=True):
         _validate_single_answer(generated, source)
 
 
-def _validate_single_answer(generated: Any, source: dict[str, AnswerFeedback]) -> None:
+def _validate_single_answer(generated: AnswerFeedback, source: dict[str, Any]) -> None:
     """
     Compare one generated answer with its original input.
 
@@ -214,18 +200,18 @@ def validate_feedback(
 
     Raises:
         OutputValidationError: If JSON parsing, schema validation,
-            task type, answer count, scoring, or source consistency
+            task type, answer count, or source consistency
             checks fail.
     """
     task_type = _normalize_task_type(expected_task_type)
     data = extract_json(raw_text)
-    result = _parse_feedback(data)
+    result = _parse_feedback(data, task_type)
 
     _validate_task_type(result, task_type)
-    _validate_answer_count(result, task_type)
-    _validate_scores(result, task_type)
+    expected_count = len(expected_answers) if expected_answers is not None else None
+    _validate_answer_count(result, task_type, expected_count)
 
     if expected_answers is not None:
-        _validate_source_answers(result, expected_answers, task_type)
+        _validate_source_answers(result, expected_answers)
 
     return result
