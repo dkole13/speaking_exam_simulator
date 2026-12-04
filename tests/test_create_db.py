@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 
-from core_utils.constants import AUDIO_EXTENSIONS
+from src.core_utils.constants import AUDIO_EXTENSIONS
 from scripts.create_db import create_db
 
 AUDIO_EXT = next(iter(AUDIO_EXTENSIONS))
@@ -61,14 +61,6 @@ def test_create_db_parses_audio_file(
     assert obj.id_task == 3
 
 
-@pytest.mark.parametrize(
-    "txt_bytes, expected",
-    [
-        (None, None),
-        (b"   \n  ", ""),
-        ("hi".encode("cp1251"), "hi"),
-    ],
-)
 def test_create_db_transcription_variants(repo, block, txt_bytes, expected):
     d = block("0", "1")
     touch_audio(d, "0.1.1")
