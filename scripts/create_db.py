@@ -1,7 +1,7 @@
 import logging
 from pathlib import Path
 
-from core_utils.constants import AUDIO_EXTENSIONS, CORPUS_DIR, INTERVIEW, REPETITION
+from src.core_utils.constants import AUDIO_EXTENSIONS, CORPUS_DIR, INTERVIEW, REPETITION
 from src.db.audio_db import AudioFile, TaskDatabase
 
 logger = logging.getLogger(__name__)
@@ -71,9 +71,9 @@ def create_db():
 
                 audio_files_to_insert.append(audio_obj)
 
-        if audio_files_to_insert:
-            repo.add_many(audio_files_to_insert)
-            logger.info("Database is filled!")
+    if audio_files_to_insert:
+        repo.add_many(audio_files_to_insert)
+        logger.info("Database is filled!")
 
 
 if __name__ == "__main__":
