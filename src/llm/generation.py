@@ -5,7 +5,7 @@ import json
 from typing import Any
 
 from asr import count_wer
-from core_utils.constants import REPETITION, MAX_ANSWER_SCORE, MAX_TASK_SCORE, INTERVIEW
+from core_utils.constants import REPETITION, MAX_TASK_SCORE, INTERVIEW
 from llm.config import settings
 from llm.exceptions import GenerationError
 from llm.model import get_model
