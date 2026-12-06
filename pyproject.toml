@@ -63,10 +63,3 @@ ignore = [
 
 [tool.ruff.lint.pydocstyle]
 convention = 'pep257'
-
-[tool.black]
-line-length = 120
-
-[tool.isort]
-profile = 'black'
-line_length = 120
