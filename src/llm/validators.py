@@ -1,7 +1,7 @@
 """Parse model output and validate feedback structure and consistency."""
 
-import logging
 import json
+import logging
 import re
 from typing import Any
 
@@ -9,10 +9,10 @@ from pydantic import ValidationError
 
 from core_utils.constants import (
     ANSWERS_PER_TASK,
-    SUPPORTED_TASK_TYPES,
+    INTERVIEW,
     MAX_TASK_SCORE,
     REPETITION,
-    INTERVIEW,
+    SUPPORTED_TASK_TYPES,
 )
 from llm.exceptions import OutputValidationError
 from llm.schemas import AnswerFeedback, FeedbackResponse
@@ -46,7 +46,7 @@ def extract_json(text: str) -> dict | None:
         if start < 0 or end <= start:
             raise OutputValidationError("Model output does not contain a JSON object.") from None
         try:
-            data = json.loads(cleaned[start:end + 1])
+            data = json.loads(cleaned[start : end + 1])
         except json.JSONDecodeError as exc:
             raise OutputValidationError(f"Could not parse JSON from model output: {exc}") from exc
     if not isinstance(data, dict):
@@ -91,8 +91,7 @@ def _parse_feedback(data: dict, task_type: str) -> FeedbackResponse:
         answers = data.get("answers")
         if not isinstance(answers, list):
             raise OutputValidationError("Feedback must contain an answers list.")
-        data["total_score"] = sum(answer.get("answer_score", 0) for answer in answers
-                                  if isinstance(answer, dict))
+        data["total_score"] = sum(answer.get("answer_score", 0) for answer in answers if isinstance(answer, dict))
         data["max_score"] = MAX_TASK_SCORE[REPETITION] if task_type == REPETITION else MAX_TASK_SCORE[INTERVIEW]
         return FeedbackResponse.model_validate(data)
     except ValidationError as exc:
@@ -116,7 +115,9 @@ def _validate_task_type(result: FeedbackResponse, expected_task_type: str) -> No
         raise OutputValidationError(f"Wrong task_type: expected {expected_task_type}, got {actual_task_type}.")
 
 
-def _validate_answer_count(result: FeedbackResponse, expected_task_type: str, expected_count: int | None = None) -> None:
+def _validate_answer_count(
+    result: FeedbackResponse, expected_task_type: str, expected_count: int | None = None
+) -> None:
     """
     Check the number of answers in the generated feedback.
 

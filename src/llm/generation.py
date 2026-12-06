@@ -1,16 +1,16 @@
 """Generate and validate LLM feedback for submitted answers."""
 
-import logging
 import json
+import logging
 from typing import Any
 
 from asr import count_wer
-from core_utils.constants import REPETITION, MAX_TASK_SCORE, INTERVIEW
+from core_utils.constants import INTERVIEW, MAX_TASK_SCORE, REPETITION
 from llm.config import settings
 from llm.exceptions import GenerationError
 from llm.model import get_model
 from llm.prompts import build_messages
-from llm.schemas import FeedbackRequest, TaskAnswer, FeedbackResponse, AnswerFeedback
+from llm.schemas import AnswerFeedback, FeedbackRequest, FeedbackResponse, TaskAnswer
 from llm.validators import validate_feedback
 
 logger = logging.getLogger(__name__)
@@ -49,9 +49,9 @@ def _call_model(messages: list[dict[str, str]]) -> str:
         logger.debug("LLM response received successfully.")
         return content.strip()
 
-    except GenerationError:
+    except GenerationError as err:
         logger.exception("LLM generation failed.")
-        raise GenerationError("LLM feedback generation failed.")
+        raise GenerationError("LLM feedback generation failed.") from err
 
 
 def _enforce_empty_answer_scores(
@@ -137,7 +137,7 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
         Exception: Any error raised during generation or validation.
         It is logged and re-raised.
     """
-    logger.info("Starting feedback generation: task_type=%s, answers=%d",task_type, len(answers))
+    logger.info("Starting feedback generation: task_type=%s, answers=%d", task_type, len(answers))
 
     try:
         request = FeedbackRequest(task_type=task_type, answers=answers)
@@ -166,7 +166,7 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
             max_score=MAX_TASK_SCORE[REPETITION] if request.task_type == REPETITION else MAX_TASK_SCORE[INTERVIEW],
         )
         feedback = _enforce_empty_answer_scores(feedback=feedback, source_answers=normalized_answers)
-        logger.info("Feedback generated successfully: score=%d/%d",feedback.total_score, feedback.max_score)
+        logger.info("Feedback generated successfully: score=%d/%d", feedback.total_score, feedback.max_score)
         return feedback.model_dump_json(indent=4)
 
     except Exception:
