@@ -29,8 +29,8 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ['tests']
-pythonpath = ["."]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
 
 [tool.mypy]
 strict = true
