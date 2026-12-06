@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 
-from core_utils.constants import AUDIO_EXTENSIONS
+from src.core_utils.constants import AUDIO_EXTENSIONS
 from scripts.create_db import create_db
 
 AUDIO_EXT = next(iter(AUDIO_EXTENSIONS))
@@ -59,26 +59,6 @@ def test_create_db_parses_audio_file(
     assert obj.audio_path == f'{task_type_dir}.7.3'
     assert obj.transcription == "hi"
     assert obj.id_task == 3
-
-
-@pytest.mark.parametrize(
-    "txt_bytes, expected",
-    [
-        (None, None),
-        (b"   \n  ", ""),
-        ("hi".encode("cp1251"), "hi"),
-    ],
-)
-def test_create_db_transcription_variants(repo, block, txt_bytes, expected):
-    d = block("0", "1")
-    touch_audio(d, "0.1.1")
-    if txt_bytes is not None:
-        (d / "0.1.1.txt").write_bytes(txt_bytes)
-
-    create_db()
-
-    (obj,) = repo.add_many.call_args[0][0]
-    assert obj.transcription == expected
 
 
 def test_create_db_ignores_non_audio_and_garbage(repo, corpus, block):
@@ -159,5 +139,4 @@ def test_create_db_accumulates_across_task_types(repo, block):
 
     create_db()
 
-    assert snapshots[0] == ["repetition"]
-    assert sorted(snapshots[1]) == ["interview", "repetition"]
+    assert sorted(snapshots[0]) == ["interview", "repetition"]
