@@ -98,16 +98,44 @@ def _enforce_empty_answer_scores(
     )
 
 
+def _get_validated_feedback(task_type: str, answers: list[TaskAnswer]) -> FeedbackResponse:
+    """
+    Build prompts and generate feedback for given task type.
+
+    Args:
+        task_type: Type of task for which feedback should be generated.
+        answers: Submitted answers, represented as lists of TaskAnswers.
+
+    Returns:
+        The validated feedback returned by validate_feedback.
+    """
+    messages = build_messages(task_type=task_type, answers=answers)
+    logger.debug("Prompt messages built successfully.")
+    logger.info("Messages sent to LLM:\n%s", json.dumps(messages, ensure_ascii=False, indent=2))
+    raw_response = _call_model(messages)
+    logger.info("Raw LLM response:\n%s", raw_response)
+    return validate_feedback(
+        raw_text=raw_response,
+        expected_task_type=task_type,
+        expected_answers=answers,
+    )
+
+
 def generate_feedback(task_type: str, answers: list[TaskAnswer]):
     """
     Generate and validate feedback for the given task type and answers.
 
     Args:
         task_type: Type of task for which feedback should be generated.
-        answers: Submitted answers, represented as dictionaries.
+        answers: Submitted answers, represented as lists of TaskAnswers.
 
     Returns:
-        The validated feedback returned by validate_feedback.
+        A JSON string representing a FeedbackResponse with per-answer
+        feedback, the total score, and the maximum score.
+
+    Raises:
+        Exception: Any error raised during generation or validation.
+        It is logged and re-raised.
     """
     logger.info("Starting feedback generation: task_type=%s, answers=%d",task_type, len(answers))
 
@@ -125,29 +153,10 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
                     reference=answer["db_task"],
                     format_output=False,
                 )
-                messages = build_messages(task_type=request.task_type, answers=[answer])
-                logger.debug("Prompt messages built for repetition answer_id=%s.",answer["answer_id"])
-                logger.info("Messages sent to LLM:\n%s",json.dumps(messages, ensure_ascii=False, indent=2))
-                raw_response = _call_model(messages)
-                logger.info("Raw LLM response:\n%s", raw_response)
-                feedback = validate_feedback(
-                    raw_text=raw_response,
-                    expected_task_type=request.task_type,
-                    expected_answers=[answer],
-                )
+                feedback = _get_validated_feedback(task_type=request.task_type, answers=[answer])
                 answer_feedbacks.extend(feedback.answers)
         else:
-            messages = build_messages(task_type=request.task_type, answers=normalized_answers,)
-            logger.debug("Prompt messages built successfully.")
-            logger.info("Messages sent to LLM:\n%s", json.dumps(messages, ensure_ascii=False, indent=2))
-            raw_response = _call_model(messages)
-            logger.info("Raw LLM response:\n%s", raw_response)
-            feedback = validate_feedback(
-                raw_text=raw_response,
-                expected_task_type=request.task_type,
-                expected_answers=normalized_answers,
-            )
-            answer_feedbacks = feedback.answers
+            answer_feedbacks = _get_validated_feedback(task_type=request.task_type, answers=normalized_answers).answers
 
         total_score = sum(answer.answer_score for answer in answer_feedbacks)
         feedback = FeedbackResponse(
