@@ -104,7 +104,7 @@ def _get_validated_feedback(task_type: str, answers: list[TaskAnswer]) -> Feedba
 
     Args:
         task_type: Type of task for which feedback should be generated.
-        answers: Submitted answers, represented as lists of TaskAnswers.
+        answers: Submitted answers, represented as a list of TaskAnswers.
 
     Returns:
         The validated feedback returned by validate_feedback.
@@ -127,7 +127,7 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
 
     Args:
         task_type: Type of task for which feedback should be generated.
-        answers: Submitted answers, represented as lists of TaskAnswers.
+        answers: Submitted answers, represented as a list of TaskAnswers.
 
     Returns:
         A JSON string representing a FeedbackResponse with per-answer
@@ -135,7 +135,6 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
 
     Raises:
         Exception: Any error raised during generation or validation.
-        It is logged and re-raised.
     """
     logger.info("Starting feedback generation: task_type=%s, answers=%d", task_type, len(answers))
 

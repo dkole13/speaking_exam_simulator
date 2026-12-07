@@ -31,6 +31,8 @@ class TaskAnswer(BaseModel):
         answer_id: Answer identifier, which must be at least 1.
         db_task: Non-empty reference sentence for a repetition task or interview question for an interview task.
         answer_text: ASR transcript of the student's answer. May be empty if no speech was recognized.
+        pauses: Timestamps for pauses in student's answer. May contain zeros if no speech was recognized or there is
+                an error.
     """
 
     model_config = ConfigDict(str_strip_whitespace=True)
