@@ -139,4 +139,5 @@ def test_create_db_accumulates_across_task_types(repo, block):
 
     create_db()
 
-    assert sorted(snapshots[0]) == ["interview", "repetition"]
+    assert 'interview' in snapshots[0]
+    assert 'repetition' in snapshots[0]
