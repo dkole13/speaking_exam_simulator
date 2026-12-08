@@ -31,4 +31,4 @@ class FeedbackEngine:
         if not task.transcription:
             raise ValueError("The database task has no transcription.")
 
-        return generate_feedback(task_type=task.task_type.value, answers=answers)
+        return generate_feedback(task_type=task.task_type, answers=answers)

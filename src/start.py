@@ -3,11 +3,12 @@ import sqlite3 as sl
 
 from nemo.utils.nemo_logging import Logger
 
+from asr import get_pauses
 from core_utils.constants import ANSWERS_DIR, DB_PATH
 from core_utils.logging_config import setup_logging
 from core_utils.timestamps import ASRTimestampsTypes
+from scripts.create_db import create_db
 from src.asr.transcript import ASRModule
-from src.db.create_db import create_db
 from src.llm.generation import generate_feedback
 
 
@@ -39,24 +40,24 @@ if __name__ == "__main__":
     repetition_audios = glob.glob(str(ANSWERS_DIR / "0.*.wav"))
     interview_audios = glob.glob(str(ANSWERS_DIR / "1.*.wav"))
 
-    asr = ASRModule()  # TODO: disable model's logging
-    timestamp_type = ASRTimestampsTypes.SEGMENT
+    asr = ASRModule()
+    timestamp_type = ASRTimestampsTypes.FULL_TEXT
 
-    repetition_transcripts = []
-    for audio in repetition_audios:
-        repetition_transcripts.append(asr.transcribe(audio_path=audio, timestamp_type=timestamp_type))
-    repetition_formatted_tasks = [
-        {"db_task": task[0], "answer_id": i + 1, "answer_text": transcript}
-        for i, (transcript, task) in enumerate(zip(repetition_transcripts, repetition_tasks, strict=False))
-    ]
+    repetition_formatted_tasks = []
+    for i, (audio, task) in enumerate(zip(repetition_audios, repetition_tasks, strict=False)):
+        transcript = asr.transcribe(audio_path=audio, timestamp_type=timestamp_type)
+        pause_metrics = get_pauses(transcript, format_output=False)
+        repetition_formatted_tasks.append(
+            {"answer_id": i + 1, "db_task": task[0], "answer_text": transcript, "pauses": pause_metrics}
+        )
 
-    interview_transcripts = []
-    for audio in interview_audios:
-        interview_transcripts.append(asr.transcribe(audio_path=audio, timestamp_type=timestamp_type))
-    interview_formatted_tasks = [
-        {"db_task": task[0], "answer_id": i + 1, "answer_text": transcript}
-        for i, (transcript, task) in enumerate(zip(interview_transcripts, interview_tasks, strict=False))
-    ]
+    interview_formatted_tasks = []
+    for i, (audio, task) in enumerate(zip(interview_audios, interview_tasks, strict=False)):
+        transcript = asr.transcribe(audio_path=audio, timestamp_type=timestamp_type)
+        pause_metrics = get_pauses(transcript, format_output=False)
+        interview_formatted_tasks.append(
+            {"answer_id": i + 1, "db_task": task[0], "answer_text": transcript, "pauses": pause_metrics}
+        )
 
     repetition_feedback = generate_feedback("repetition", repetition_formatted_tasks)
     interview_feedback = generate_feedback("interview", interview_formatted_tasks)
