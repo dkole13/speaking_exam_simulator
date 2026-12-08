@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from src.asr import transcript
-from core_utils.timestamps import ASRTimestampsTypes
+from src.core_utils.timestamps import ASRTimestampsTypes
 
 
 @pytest.fixture
