@@ -1,5 +1,5 @@
 import pytest
-from src.asr import wer
+from asr import wer
 
 
 @pytest.mark.parametrize(
