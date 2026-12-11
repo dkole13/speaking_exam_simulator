@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Optional
 
-from core_utils.constants import DB_PATH
+from src.core_utils.constants import DB_PATH
 
 
 @dataclass
