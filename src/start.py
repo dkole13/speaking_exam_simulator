@@ -36,6 +36,9 @@ def setup():
     if not DB_PATH.exists():
         raise FileNotFoundError("Database file does not exist. Please run scripts/create_db.py to create.")
 
+    if not ANSWERS_DIR.exists():
+        ANSWERS_DIR.mkdir(exist_ok=True)
+
 
 def parse_args():
     """Parse CLI arguments."""
