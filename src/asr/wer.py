@@ -29,7 +29,13 @@ def count_wer(hypothesis, reference, format_output=True):
     )
 
     if not format_output:
-        return wer, n_words, ins_rate, del_rate, sub_rate
+        return {
+            "wer": wer,
+            "n_words": n_words,
+            "ins_rate": ins_rate,
+            "del_rate": del_rate,
+            "sub_rate": sub_rate,
+        }
 
     output = f"""WER = {wer}
     total_words = {n_words}
@@ -37,4 +43,4 @@ def count_wer(hypothesis, reference, format_output=True):
     deletion_rate = {del_rate}
     subtraction_rate = {sub_rate}"""
 
-    return output, (n_words, ins_rate, del_rate, sub_rate)
+    return output
