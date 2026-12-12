@@ -8,6 +8,7 @@ ANSWERS_DIR = PROJECT_ROOT / "user_answers"
 ASR_MODEL_NAME = "nvidia/parakeet-tdt-0.6b-v2"
 ASR_MODEL_PATH = MODELS_DIR / "parakeet-tdt-0.6b-v2.nemo"
 VAD_THRESHOLD = 0.2  # pause duration in seconds. 0.2s is optimal for non-native english speakers in spontaneous speech
+SAMPLE_RATE = 16000
 
 DB_PATH = PROJECT_ROOT / "task_corpus" / "audio_files.db"
 AUDIO_EXTENSIONS = [".wav"]
