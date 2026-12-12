@@ -12,7 +12,7 @@ from random import choice
 from nemo.utils.nemo_logging import Logger
 from tqdm import tqdm
 
-from src.asr import ASRModule, get_pauses
+from src.asr import ASRModule
 from src.core_utils.audio_utils import check_audio_devices, play_file, record_answer
 from src.core_utils.constants import ANSWERS_DIR, DB_PATH
 from src.core_utils.logging_config import setup_logging
@@ -100,9 +100,8 @@ def feedback_factory(task_list: list[Task], answer_path_list: list[Path | str], 
         enumerate(zip(task_list, answer_path_list, strict=True)), desc="Transcribing your answers"
     ):
         answer_transcript = asr.transcribe(answer_path, timestamp_type)
-        pause_metrics = get_pauses(answer_transcript, format_output=False)
         formatted_answers.append(
-            {"answer_id": i + 1, "db_task": task.transcript, "answer_text": answer_transcript, "pauses": pause_metrics}
+            {"answer_id": i + 1, "db_task": task.transcript, "answer_text": answer_transcript}
         )
 
     print("Generating feedback...")
