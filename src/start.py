@@ -3,7 +3,6 @@ import sqlite3 as sl
 
 from nemo.utils.nemo_logging import Logger
 
-from asr import get_pauses
 from core_utils.constants import ANSWERS_DIR, DB_PATH
 from core_utils.logging_config import setup_logging
 from core_utils.timestamps import ASRTimestampsTypes
@@ -46,18 +45,12 @@ if __name__ == "__main__":
     repetition_formatted_tasks = []
     for i, (audio, task) in enumerate(zip(repetition_audios, repetition_tasks, strict=False)):
         transcript = asr.transcribe(audio_path=audio, timestamp_type=timestamp_type)
-        pause_metrics = get_pauses(transcript, format_output=False)
-        repetition_formatted_tasks.append(
-            {"answer_id": i + 1, "db_task": task[0], "answer_text": transcript, "pauses": pause_metrics}
-        )
+        repetition_formatted_tasks.append({"answer_id": i + 1, "db_task": task[0], "answer_text": transcript})
 
     interview_formatted_tasks = []
     for i, (audio, task) in enumerate(zip(interview_audios, interview_tasks, strict=False)):
         transcript = asr.transcribe(audio_path=audio, timestamp_type=timestamp_type)
-        pause_metrics = get_pauses(transcript, format_output=False)
-        interview_formatted_tasks.append(
-            {"answer_id": i + 1, "db_task": task[0], "answer_text": transcript, "pauses": pause_metrics}
-        )
+        interview_formatted_tasks.append({"answer_id": i + 1, "db_task": task[0], "answer_text": transcript})
 
     repetition_feedback = generate_feedback("repetition", repetition_formatted_tasks)
     interview_feedback = generate_feedback("interview", interview_formatted_tasks)
