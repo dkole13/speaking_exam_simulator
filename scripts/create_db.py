@@ -1,8 +1,17 @@
+# ruff: disable [E402]
+import sys
+from pathlib import Path
+
+src_dir = Path(__file__).resolve().parent.parent / "src"
+sys.path.insert(0, str(src_dir))
+
 import logging
 from pathlib import Path
 
-from src.core_utils.constants import AUDIO_EXTENSIONS, CORPUS_DIR, INTERVIEW, REPETITION
-from src.db.audio_db import AudioFile, TaskDatabase
+from core_utils.constants import AUDIO_EXTENSIONS, CORPUS_DIR, INTERVIEW, REPETITION
+from db.audio_db import AudioFile, TaskDatabase
+
+# ruff: enable [E402]
 
 logger = logging.getLogger(__name__)
 
