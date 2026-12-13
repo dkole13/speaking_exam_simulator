@@ -62,6 +62,8 @@ def record_answer(path: Path) -> None:
     peak = float(np.abs(audio).max()) if len(audio) else 0.0
     if duration < 1:
         print("Recording is too short.")
+    elif duration > 45:
+        print("Recording is too long.")
     elif peak < 0.005:
         print("Recording is too quiet. Please check the microphone settings.")
     else:
