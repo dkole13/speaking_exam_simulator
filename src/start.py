@@ -73,7 +73,7 @@ def exam(task_list: list[Task]) -> list[Path | str]:
     """
     answers_paths = []
     for task_id, task in enumerate(task_list):
-        print(f"Playing {task_type} task #{task_id + 1}...")
+        print(f"\nPlaying {task_type} task #{task_id + 1}...")
         play_file(task.audio_path)
         task_full_id = task.audio_path.stem
         print(ANSWERS_DIR / task_full_id)
