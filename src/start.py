@@ -26,7 +26,7 @@ from src.llm.generation import generate_feedback
 def setup():
     """Set up logging and ensure the database."""
     print("Setting up...")
-    setup_logging()
+    setup_logging("ERROR")
     nemo_logger = Logger()
     nemo_logger.remove_stream_handlers()
 
@@ -73,7 +73,7 @@ def exam(task_list: list[Task]) -> list[Path | str]:
     """
     answers_paths = []
     for task_id, task in enumerate(task_list):
-        print(f"Playing {task_type} task #{task_id + 1}...")
+        print(f"\nPlaying {task_type} task #{task_id + 1}...")
         play_file(task.audio_path)
         task_full_id = task.audio_path.stem
         print(ANSWERS_DIR / task_full_id)
@@ -100,9 +100,7 @@ def feedback_factory(task_list: list[Task], answer_path_list: list[Path | str], 
         enumerate(zip(task_list, answer_path_list, strict=True)), desc="Transcribing your answers"
     ):
         answer_transcript = asr.transcribe(answer_path, timestamp_type)
-        formatted_answers.append(
-            {"answer_id": i + 1, "db_task": task.transcript, "answer_text": answer_transcript}
-        )
+        formatted_answers.append({"answer_id": i + 1, "db_task": task.transcript, "answer_text": answer_transcript})
 
     print("Generating feedback...")
     return generate_feedback(task_type, formatted_answers)
