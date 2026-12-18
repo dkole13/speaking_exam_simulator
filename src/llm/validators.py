@@ -3,7 +3,6 @@
 import json
 import logging
 import re
-from typing import Any
 
 from pydantic import ValidationError
 
@@ -15,7 +14,7 @@ from core_utils.constants import (
     SUPPORTED_TASK_TYPES,
 )
 from llm.exceptions import OutputValidationError
-from llm.schemas import AnswerFeedback, FeedbackResponse
+from llm.schemas import AnswerFeedback, FeedbackResponse, TaskAnswer
 
 logger = logging.getLogger(__name__)
 
@@ -150,7 +149,7 @@ def _validate_answer_count(
     logger.info("Task type validated: %s.", expected_task_type)
 
 
-def _validate_source_answers(result: FeedbackResponse, expected_answers: list[dict[str, Any]]) -> None:
+def _validate_source_answers(result: FeedbackResponse, expected_answers: list[TaskAnswer]) -> None:
     """
     Compare generated feedback with the original input answers.
 
@@ -170,7 +169,7 @@ def _validate_source_answers(result: FeedbackResponse, expected_answers: list[di
     logger.info("Source answers consistency validated.")
 
 
-def _validate_single_answer(generated: AnswerFeedback, source: dict[str, Any]) -> None:
+def _validate_single_answer(generated: AnswerFeedback, source: TaskAnswer) -> None:
     """
     Compare one generated answer with its original input.
 
@@ -204,7 +203,7 @@ def _validate_single_answer(generated: AnswerFeedback, source: dict[str, Any]) -
 def validate_feedback(
     raw_text: str,
     expected_task_type: str,
-    expected_answers: list[dict[str, Any]] | None = None,
+    expected_answers: list[TaskAnswer] | None = None,
 ) -> FeedbackResponse:
     """
     Parse and validate the complete feedback returned by the model.
@@ -224,7 +223,9 @@ def validate_feedback(
             task type, answer count, or source consistency
             checks fail.
     """
-    logger.info("Starting feedback validation for task type '%s'.", expected_task_type)
+    logger.info(
+        "Starting feedback validation for task type '%s' and answer '%s'.", expected_task_type, expected_answers
+    )
     task_type = _normalize_task_type(expected_task_type)
     data = extract_json(raw_text)
     result = _parse_feedback(data, task_type)
