@@ -140,5 +140,5 @@ if __name__ == "__main__":
                 print("      Criteria not available.")
             else:
                 for criterion, value in answer["criteria"].items():
-                    print(f"    - {criterion}: {value['comment']}")
+                    print(f"    - {criterion}: {value}")
         print(f"Total score: {feedback['total_score']} / {feedback['max_score']}")
