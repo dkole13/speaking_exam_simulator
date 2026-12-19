@@ -4,7 +4,7 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core_utils.constants import (
+from src.core_utils.constants import (
     MAX_ANSWER_SCORE,
     MIN_ANSWER_SCORE,
 )

@@ -2,16 +2,15 @@
 
 import json
 import logging
-from typing import Any
 
-from asr import count_wer
-from core_utils.constants import INTERVIEW, MAX_TASK_SCORE, REPETITION
-from llm.config import settings
-from llm.exceptions import GenerationError
-from llm.model import get_model
-from llm.prompts import build_messages
-from llm.schemas import AnswerFeedback, FeedbackRequest, FeedbackResponse, TaskAnswer, TaskType
-from llm.validators import validate_feedback
+from src.asr import count_wer
+from src.core_utils.constants import INTERVIEW, MAX_TASK_SCORE, REPETITION
+from src.llm.config import settings
+from src.llm.exceptions import GenerationError
+from src.llm.model import get_model
+from src.llm.prompts import build_messages
+from src.llm.schemas import AnswerFeedback, FeedbackRequest, FeedbackResponse, TaskAnswer, TaskType
+from src.llm.validators import validate_feedback
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +55,7 @@ def _call_model(messages: list[dict[str, str]]) -> str:
 
 def _enforce_empty_answer_scores(
     feedback: FeedbackResponse,
-    source_answers: list[dict[str, Any]],
+    source_answers: list[TaskAnswer],
 ) -> FeedbackResponse:
     """
     Assign zero scores to answers with empty ASR transcripts.
@@ -73,14 +72,14 @@ def _enforce_empty_answer_scores(
     answer_feedbacks = []
 
     for source in source_answers:
-        answer_id = source["answer_id"]
-        answer_text = source.get("answer_text", "")
+        answer_id = source.answer_id
+        answer_text = source.answer_text
 
         if not answer_text.strip():
             answer_feedbacks.append(
                 AnswerFeedback(
                     answer_id=answer_id,
-                    db_task=source["db_task"],
+                    db_task=source.db_task,
                     answer_text=answer_text,
                     answer_score=0,
                     criteria={},
@@ -141,16 +140,21 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
     try:
         answers_dicts = [answer.model_dump() for answer in answers]
         request = FeedbackRequest(task_type=TaskType(task_type), answers=answers_dicts)
-        normalized_answers = [answer.model_dump() for answer in request.answers]
+        normalized_answers = [answer for answer in request.answers]
 
         answer_feedbacks = []
         if request.task_type == REPETITION:
             for answer in normalized_answers:
-                if not answer["answer_text"].strip():
+                answer_dict = {
+                    "answer_id": answer.answer_id,
+                    "db_task": answer.db_task,
+                    "answer_text": answer.answer_text,
+                }
+                if not answer_dict["answer_text"].strip():
                     continue
-                answer["wer"] = count_wer(
-                    hypothesis=answer["answer_text"],
-                    reference=answer["db_task"],
+                answer_dict["wer"] = count_wer(
+                    hypothesis=answer_dict["answer_text"],
+                    reference=answer_dict["db_task"],
                     format_output=False,
                 )
                 feedback = _get_validated_feedback(task_type=request.task_type, answers=[answer])

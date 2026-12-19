@@ -6,15 +6,15 @@ import re
 
 from pydantic import ValidationError
 
-from core_utils.constants import (
+from src.core_utils.constants import (
     ANSWERS_PER_TASK,
     INTERVIEW,
     MAX_TASK_SCORE,
     REPETITION,
     SUPPORTED_TASK_TYPES,
 )
-from llm.exceptions import OutputValidationError
-from llm.schemas import AnswerFeedback, FeedbackResponse, TaskAnswer
+from src.llm.exceptions import OutputValidationError
+from src.llm.schemas import AnswerFeedback, FeedbackResponse, TaskAnswer
 
 logger = logging.getLogger(__name__)
 
@@ -181,9 +181,9 @@ def _validate_single_answer(generated: AnswerFeedback, source: TaskAnswer) -> No
         OutputValidationError: If the answer ID, db_task,
             or student transcription does not match.
     """
-    source_id = source.get("answer_id")
-    source_task = source.get("db_task")
-    source_text = source.get("answer_text", "")
+    source_id = source.answer_id
+    source_task = source.db_task
+    source_text = source.answer_text
 
     if generated.answer_id != source_id:
         logger.warning("Answer ID mismatch: expected %s, got %s.", source_id, generated.answer_id)

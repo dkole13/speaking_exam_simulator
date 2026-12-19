@@ -33,7 +33,7 @@ def build_messages(task_type: str, answers: list[TaskAnswer]) -> list[dict[str, 
     if task_type not in PROMPTS:
         raise ValueError(f"Unsupported task type: {task_type}")
 
-    answers_json = json.dumps(answers, ensure_ascii=False, indent=2)
+    answers_json = json.dumps([a.model_dump() for a in answers], ensure_ascii=False, indent=2)
     prompt = PROMPTS[task_type]
     user_prompt = prompt["USER_PROMPT"].format(answers=answers_json)
     return [
