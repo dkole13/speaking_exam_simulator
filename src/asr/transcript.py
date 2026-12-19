@@ -56,7 +56,7 @@ class ASRModule:
         transcript = self._infer(audio_path, timestamps)
         timestamp_value = timestamp_type.value
 
-        if not timestamps or timestamp_value == "text":
+        if not timestamps or timestamp_value == "full_text":
             return transcript.text
 
         try:
