@@ -19,6 +19,7 @@ from src.core_utils.logging_config import setup_logging
 from src.core_utils.timestamps import ASRTimestampsTypes
 from src.db import Task, fetch_available_groups, fetch_tasks
 from src.llm.generation import generate_feedback
+from src.llm.schemas import TaskAnswer
 
 # ruff: enable [E402]
 
@@ -100,7 +101,8 @@ def feedback_factory(task_list: list[Task], answer_path_list: list[Path | str], 
         enumerate(zip(task_list, answer_path_list, strict=True)), desc="Transcribing your answers"
     ):
         answer_transcript = asr.transcribe(answer_path, timestamp_type)
-        formatted_answers.append({"answer_id": i + 1, "db_task": task.transcript, "answer_text": answer_transcript})
+        answer_dict = {"answer_id": i + 1, "db_task": task.transcript, "answer_text": answer_transcript}
+        formatted_answers.append(TaskAnswer(**answer_dict))
 
     print("Generating feedback...")
     return generate_feedback(task_type, formatted_answers)
