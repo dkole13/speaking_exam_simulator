@@ -177,8 +177,8 @@ def _validate_single_answer(generated: AnswerFeedback, source: dict[str, Any]) -
     if generated.db_task != source_task:
         raise OutputValidationError(f"db_task mismatch for answer {source_id}.")
 
-    if generated.student_answer != source_text:
-        raise OutputValidationError(f"student_answer mismatch for answer {source_id}.")
+    if generated.answer_text != source_text:
+        raise OutputValidationError(f"answer_text mismatch for answer {source_id}.")
 
 
 def validate_feedback(

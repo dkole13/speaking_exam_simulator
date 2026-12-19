@@ -62,7 +62,7 @@ class AnswerFeedback(BaseModel):
     Attributes:
         answer_id: Identifier of the evaluated answer, which must be at least 1.
         db_task: Source reference sentence or interview question.
-        student_answer: Transcript of the student's answer.
+        answer_text: Transcript of the student's answer.
         answer_score: Score assigned to the answer, from 0 to 5 inclusive.
         criteria: Evaluations indexed by criterion name.
     """
@@ -71,7 +71,7 @@ class AnswerFeedback(BaseModel):
 
     answer_id: int = Field(ge=1)
     db_task: str
-    student_answer: str
+    answer_text: str
     answer_score: int = Field(ge=MIN_ANSWER_SCORE, le=MAX_ANSWER_SCORE)
     criteria: dict[str, str]
 

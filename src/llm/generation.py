@@ -81,7 +81,7 @@ def _enforce_empty_answer_scores(
                 AnswerFeedback(
                     answer_id=answer_id,
                     db_task=source["db_task"],
-                    student_answer=answer_text,
+                    answer_text=answer_text,
                     answer_score=0,
                     criteria={},
                 )
