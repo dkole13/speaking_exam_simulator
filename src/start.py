@@ -77,7 +77,6 @@ def exam(task_list: list[Task]) -> list[Path | str]:
         print(f"\nPlaying {task_type} task #{task_id + 1}...")
         play_file(task.audio_path)
         task_full_id = task.audio_path.stem
-        print(ANSWERS_DIR / task_full_id)
         answer_path = ANSWERS_DIR / f"{task_full_id}.wav"
         record_answer(answer_path)
         answers_paths.append(answer_path)
