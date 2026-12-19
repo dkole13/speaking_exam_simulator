@@ -100,8 +100,8 @@ def feedback_factory(task_list: list[Task], answer_path_list: list[Path | str], 
         enumerate(zip(task_list, answer_path_list, strict=True)), desc="Transcribing your answers"
     ):
         answer_transcript = asr.transcribe(answer_path, timestamp_type)
-        answer_dict = {"answer_id": i + 1, "db_task": task.transcript, "answer_text": answer_transcript}
-        formatted_answers.append(TaskAnswer(**answer_dict))
+        answer = TaskAnswer(answer_id=i + 1, db_task=task.transcript, answer_text=answer_transcript)
+        formatted_answers.append(answer)
 
     print("Generating feedback...")
     return generate_feedback(task_type, formatted_answers)

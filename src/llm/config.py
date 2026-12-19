@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-from core_utils.constants import (
+from src.core_utils.constants import (
     LLM_MAX_TOKENS,
     LLM_MODEL_FILENAME,
     LLM_MODEL_NAME,
