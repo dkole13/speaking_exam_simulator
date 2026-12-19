@@ -10,5 +10,6 @@ Public API:
 """
 
 from .audio_db import AudioFile, TaskDatabase
+from .fetch_tasks import Task, fetch_available_groups, fetch_tasks
 
-__all__ = ["AudioFile", "TaskDatabase"]
+__all__ = ["AudioFile", "Task", "TaskDatabase", fetch_available_groups, fetch_tasks]

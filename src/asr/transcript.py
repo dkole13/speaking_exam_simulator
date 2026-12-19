@@ -56,16 +56,20 @@ class ASRModule:
         transcript = self._infer(audio_path, timestamps)
         timestamp_value = timestamp_type.value
 
-        if not timestamps or timestamp_value == "text":
+        if not timestamps or timestamp_value == "full_text":
             return transcript.text
 
-        timestamps = transcript.timestamp[timestamp_value]
+        try:
+            timestamps = transcript.timestamp[timestamp_value]
 
-        if not format_output:
-            return timestamps
+            if not format_output:
+                return timestamps
 
-        output = []
-        for stamp in timestamps:
-            output.append(f"{stamp['start']:.2f}s - {stamp['end']:.2f}s : {stamp[timestamp_type.value]}")
+            output = []
+            for stamp in timestamps:
+                output.append(f"{stamp['start']:.2f}s - {stamp['end']:.2f}s : {stamp[timestamp_type.value]}")
 
-        return "\n".join(output)
+            return "\n".join(output)
+
+        except KeyError:
+            return ""

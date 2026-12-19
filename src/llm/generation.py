@@ -10,7 +10,7 @@ from llm.config import settings
 from llm.exceptions import GenerationError
 from llm.model import get_model
 from llm.prompts import build_messages
-from llm.schemas import AnswerFeedback, FeedbackRequest, FeedbackResponse, TaskAnswer
+from llm.schemas import AnswerFeedback, FeedbackRequest, FeedbackResponse, TaskAnswer, TaskType
 from llm.validators import validate_feedback
 
 logger = logging.getLogger(__name__)
@@ -139,7 +139,8 @@ def generate_feedback(task_type: str, answers: list[TaskAnswer]):
     logger.info("Starting feedback generation: task_type=%s, answers=%d", task_type, len(answers))
 
     try:
-        request = FeedbackRequest(task_type=task_type, answers=answers)
+        answers_dicts = [answer.model_dump() for answer in answers]
+        request = FeedbackRequest(task_type=TaskType(task_type), answers=answers_dicts)
         normalized_answers = [answer.model_dump() for answer in request.answers]
 
         answer_feedbacks = []

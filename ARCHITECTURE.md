@@ -20,9 +20,11 @@ speaking_exam_simulator/
 │   │   └── wer.py                   # Normalize transcribed text and counts Word Error Rate.
 │   ├── db/
 │   │   ├── __init__.py              # Database module initialization.
-│   │   └── audio_db.py              # Defines database operations and audio task data structures.
+│   │   ├── audio_db.py              # Defines database operations and audio task data structures.
+│   │   └── fetch_tasks.py           # Fetching tasks from the database and checking available task groups.
 │   ├── core_utils/
 │   │   ├── __init__.py              # Core utils module initialization.
+│   │   ├── audio_utils.py           # Utils for playing, recording audio and checking available devices.
 │   │   ├── constants.py             # Project-wide constants and default configuration values.
 │   │   ├── logging_config.py        # Contains setup for logging.
 │   │   └── timestamps.py            # Class Timestamps types for ASR model.
@@ -30,14 +32,12 @@ speaking_exam_simulator/
 │   │   ├── __init__.py              # LLM module initialization.
 │   │   ├── config.py                # Loads and manages LLM configuration settings.
 │   │   ├── exceptions.py            # Defines custom exceptions for LLM operations.
-│   │   ├── feedback.py              # Provides the interface for generating speaking feedback.
 │   │   ├── generation.py            # Generates and validates LLM feedback for speaking tasks.
 │   │   ├── model.py                 # Downloads, loads, and caches the local language model.
 │   │   ├── prompt_templates.py      # Stores task-specific prompt templates.
 │   │   ├── prompts.py               # Builds chat messages using the selected prompt template.
 │   │   ├── schemas.py               # Defines Pydantic models for input data and feedback responses.
 │   │   └── validators.py            # Extracts and validates structured JSON feedback.
-│   ├── main.py                      # Main application entry point.
 │   └── start.py                     # Runs the speaking exam simulation workflow.
 ├── task_corpus/
 │   ├── 0/                           # Audio recordings and transcripts for Listen and Repeat tasks.
@@ -52,7 +52,7 @@ speaking_exam_simulator/
 ├── .python-version                  # Specifies the Python version used by the project.
 ├── ARCHITECTURE.md                  # Describes the project architecture and module organization.
 ├── LICENSE.txt                      # Contains the GNU GPL v3.0 license.
-├── Makefile
+├── Makefile                         # Configuration file for `make` command-line tool.
 ├── pyproject.toml                   # Project metadata, dependencies, and tool configuration.
 ├── README.md                        # Project overview, installation, usage, and documentation.
 └── uv.lock                          # Locks exact dependency versions for reproducible environments.
