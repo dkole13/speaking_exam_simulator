@@ -193,9 +193,8 @@ def _validate_single_answer(generated: AnswerFeedback, source: TaskAnswer) -> No
         logger.warning("db_task mismatch for answer %s.", source_id)
         raise OutputValidationError(f"db_task mismatch for answer {source_id}.")
 
-    if generated.student_answer != source_text:
-        logger.warning("student_answer mismatch for answer %s.", source_id)
-        raise OutputValidationError(f"student_answer mismatch for answer {source_id}.")
+    if generated.answer_text != source_text:
+        raise OutputValidationError(f"answer_text mismatch for answer {source_id}.")
 
     logger.info("Answer %s consistency validated.", source_id)
 
