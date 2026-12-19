@@ -131,7 +131,7 @@ if __name__ == "__main__":
             if args.output_task_transcript:
                 print(f"    Task: {answer['db_task']}")
             if args.output_answer_transcript:
-                print(f"    Your answer: {answer['student_answer']}")
+                print(f"    Your answer: {answer['answer_text']}")
 
             print(f"    Score: {answer['answer_score']}")
             print("    Criteria:")

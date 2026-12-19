@@ -21,7 +21,7 @@ def build_messages(task_type: str, answers: list[TaskAnswer]) -> list[dict[str, 
 
     Args:
         task_type: Task type identifying the prompt template. Supported values are "repetition" and "interview".
-        answers: TaskAnswer lists to serialize and include in the prompt.
+        answers: A list of TaskAnswer to serialize and include in the prompt.
 
     Returns:
         Two chat messages in order: the system instructions and the user
