@@ -19,6 +19,7 @@ from src.core_utils.logging_config import setup_logging
 from src.core_utils.timestamps import ASRTimestampsTypes
 from src.db import Task, fetch_available_groups, fetch_tasks
 from src.llm.generation import generate_feedback
+from src.llm.schemas import TaskAnswer
 
 # ruff: enable [E402]
 
@@ -26,7 +27,7 @@ from src.llm.generation import generate_feedback
 def setup():
     """Set up logging and ensure the database."""
     print("Setting up...")
-    setup_logging()
+    setup_logging("ERROR")
     nemo_logger = Logger()
     nemo_logger.remove_stream_handlers()
 
@@ -73,10 +74,9 @@ def exam(task_list: list[Task]) -> list[Path | str]:
     """
     answers_paths = []
     for task_id, task in enumerate(task_list):
-        print(f"Playing {task_type} task #{task_id + 1}...")
+        print(f"\nPlaying {task_type} task #{task_id + 1}...")
         play_file(task.audio_path)
         task_full_id = task.audio_path.stem
-        print(ANSWERS_DIR / task_full_id)
         answer_path = ANSWERS_DIR / f"{task_full_id}.wav"
         record_answer(answer_path)
         answers_paths.append(answer_path)
@@ -100,9 +100,8 @@ def feedback_factory(task_list: list[Task], answer_path_list: list[Path | str], 
         enumerate(zip(task_list, answer_path_list, strict=True)), desc="Transcribing your answers"
     ):
         answer_transcript = asr.transcribe(answer_path, timestamp_type)
-        formatted_answers.append(
-            {"answer_id": i + 1, "db_task": task.transcript, "answer_text": answer_transcript}
-        )
+        answer = TaskAnswer(answer_id=i + 1, db_task=task.transcript, answer_text=answer_transcript)
+        formatted_answers.append(answer)
 
     print("Generating feedback...")
     return generate_feedback(task_type, formatted_answers)
@@ -132,7 +131,7 @@ if __name__ == "__main__":
             if args.output_task_transcript:
                 print(f"    Task: {answer['db_task']}")
             if args.output_answer_transcript:
-                print(f"    Your answer: {answer['student_answer']}")
+                print(f"    Your answer: {answer['answer_text']}")
 
             print(f"    Score: {answer['answer_score']}")
             print("    Criteria:")
@@ -140,5 +139,5 @@ if __name__ == "__main__":
                 print("      Criteria not available.")
             else:
                 for criterion, value in answer["criteria"].items():
-                    print(f"    - {criterion}: {value['comment']}")
+                    print(f"    - {criterion}: {value}")
         print(f"Total score: {feedback['total_score']} / {feedback['max_score']}")

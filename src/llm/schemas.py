@@ -4,7 +4,7 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core_utils.constants import (
+from src.core_utils.constants import (
     MAX_ANSWER_SCORE,
     MIN_ANSWER_SCORE,
 )
@@ -31,6 +31,8 @@ class TaskAnswer(BaseModel):
         answer_id: Answer identifier, which must be at least 1.
         db_task: Non-empty reference sentence for a repetition task or interview question for an interview task.
         answer_text: ASR transcript of the student's answer. May be empty if no speech was recognized.
+        pauses: Timestamps for pauses in student's answer. May contain zeros if no speech was recognized or there is
+                an error.
     """
 
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -60,7 +62,7 @@ class AnswerFeedback(BaseModel):
     Attributes:
         answer_id: Identifier of the evaluated answer, which must be at least 1.
         db_task: Source reference sentence or interview question.
-        student_answer: Transcript of the student's answer.
+        answer_text: Transcript of the student's answer.
         answer_score: Score assigned to the answer, from 0 to 5 inclusive.
         criteria: Evaluations indexed by criterion name.
     """
@@ -69,7 +71,7 @@ class AnswerFeedback(BaseModel):
 
     answer_id: int = Field(ge=1)
     db_task: str
-    student_answer: str
+    answer_text: str
     answer_score: int = Field(ge=MIN_ANSWER_SCORE, le=MAX_ANSWER_SCORE)
     criteria: dict[str, str]
 
