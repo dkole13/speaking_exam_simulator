@@ -115,18 +115,18 @@ make interview
 
 First, create the database if this is the first launch:
 ```bash
-uv run python -m scripts/create_db.py
+uv run python -m scripts.create_db
 ```
 
 Then start the desired task:
 
 - Listen and Repeat task:
 ```bash
-uv run python -m src.start.py repetition
+uv run python -m src.start repetition
 ```
 - Take an Interview task:
 ```bash
-uv run python -m src.start.py interview
+uv run python -m src.start interview
 ```
 
 After the audio recordings are transcribed, the application prepares the following input for the feedback generation module:
