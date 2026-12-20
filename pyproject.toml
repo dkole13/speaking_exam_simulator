@@ -1,0 +1,67 @@
+[tool.uv]
+package = false
+
+[project]
+name = 'speaking-exam-simulator'
+version = '1.0.0'
+description = """This project is aimed at helping the user to prepare for the speaking tasks
+                 of international English language exams (specifically TOEFL)."""
+authors = [
+    { name = 'Anastasiia Seliverstova' },
+    { name = 'Daria Oleinik' },
+    { name = 'Maria Zakieva' },
+]
+readme = 'README.md'
+requires-python = '>=3.13'
+dependencies = [
+    "llama-cpp-python>=0.3.36",
+    "nemo-toolkit[asr]>=3.0.0",
+    "pydantic>=2.14.3",
+    "python-dotenv>=1.2.4",
+    "sounddevice>=0.5.6",
+    "soundfile>=0.14.0",
+    "torch>=2.15.0",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+
+[tool.mypy]
+strict = true
+
+[tool.ruff]
+line-length = 120
+target-version = 'py313'
+extend-exclude = ['**/tests/**']
+force-exclude = true
+
+[tool.ruff.format]
+quote-style = 'double'
+
+[tool.ruff.lint]
+select = [
+    'E',
+    'F',
+    'W',
+    'C90',
+    'B',
+    'I',
+    'D',
+    'RUF',
+]
+ignore = [
+    'D100',
+    'E501',
+    'RUF001', 'RUF002', 'RUF003',
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = 'pep257'
