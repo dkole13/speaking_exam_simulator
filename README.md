@@ -32,7 +32,7 @@ language exams (specifically TOEFL iBT as of 2026). It includes a database of ta
 git clone https://github.com/dkole13/speaking_exam_simulator
 ```
 
-2. Install uv (only required if uv is not installed globally):
+2. Install `uv` (only required if `uv` is not installed globally):
 ```bash
 pip install uv
 ```
@@ -42,10 +42,18 @@ pip install uv
 uv init venv
 ```
 
-4. Install dependencies via uv:
+4. Install dependencies via `uv`:
 ```bash
 uv sync
 ```
+
+5. Install `pre-commit` hooks:
+
+```bash
+uv run pre-commit install
+```
+
+Alternatively, for 4 and 5 steps you can run `make init` provided in the `Makefile`.
 
 ### 2. Configure models
 
@@ -83,15 +91,45 @@ You can customize the repository ID and model filename using the `MODEL_REPO_ID`
 
 On Unix-like systems (Linux and macOS), you can use the commands provided in the `Makefile`.
 
-To start the application, run the corresponding command from the `Makefile`.
+**Database setup (first-time only):**
 
-Alternatively, you can launch it directly:
-
+Run the following command to create the database:
 ```bash
-uv run python start.py
+make db
 ```
 
-The code should return an answer in JSON-format. For example:
+The database does not need to be recreated every time you run the application. Run this command again only when a project update requires changes to the database.
+
+**Start the application using Make:**
+
+- start the Listen and Repeat task:
+```bash
+make repetition
+```
+- start the Take an Interview task:
+```bash
+make interview
+```
+
+**Alternatively, you can launch the application directly using `uv`:**
+
+First, create the database if this is the first launch:
+```bash
+uv run python -m scripts/create_db.py
+```
+
+Then start the desired task:
+
+- Listen and Repeat task:
+```bash
+uv run python -m src.start.py repetition
+```
+- Take an Interview task:
+```bash
+uv run python -m src.start.py interview
+```
+
+After the audio recordings are transcribed, the application prepares the following input for the feedback generation module:
 
 #### Input
 
@@ -99,17 +137,8 @@ The code should return an answer in JSON-format. For example:
 "answers": [
     {
       "answer_id": 1,
-      "db_task": 'Thank you for speaking with me today. Now, think back to the most recent celebration you took part 
-      in—this could be a holiday, birthday, festival, or any special gathering. What was the reason for the celebration? 
-      What moments or details made it enjoyable for you?',
-      "answer_text": 'The last big event I attended was my cousin’s wedding about six months ago. He married his fiance, 
-      and it was a really wonderful, just beautiful, experience. Family members came from all over the world to attend. 
-      Some of them actually came from other continents and I hadn’t seen them for an extremely long time. Accordingly, 
-      while the main purpose of the wedding was to celebrate their marriage, what I liked the most, actually, was the 
-      opportunity to reconnect with my relatives and loved ones to share stories about my life and their lives. In that 
-      way I realized that, you know, I have a lot of relatives who I can depend on. I think even my cousin and his 
-      fiance appreciated that realization as well, even though, like, the whole point of the event was to celebrate 
-      their love and commitment to one another.'
+      "db_task": 'Thank you for speaking with me today. Now, think back to...',
+      "answer_text": 'The last big event I attended was my cousin’s wedding...'
     },
     {
       "answer_id": 2,
@@ -119,49 +148,54 @@ The code should return an answer in JSON-format. For example:
 ]
 ```
 
+Each answer contains:
+
+- **answer_id:** unique identifier of the answer.
+- **db_task:** original task transcript retrieved from the database.
+- **answer_text:** transcript of the user's recorded response.
+
+The application then passes the prepared answers and task type (repetition or interview) to the feedback generation module.
+
 #### Output
 
-```bash
-{
-  "task_type": "interview",
-  "answers": [
-    {
-      "answer_id": 1,
-      "db_task": 'Thank you for speaking with me today. Now, think back to the most recent celebration you took part 
-      in—this could be a holiday, birthday, festival, or any special gathering. What was the reason for the celebration? 
-      What moments or details made it enjoyable for you?',
-      "student_answer": 'The last big event I attended was my cousin’s wedding about six months ago. He married his fiance, 
-      and it was a really wonderful, just beautiful, experience. Family members came from all over the world to attend. 
-      Some of them actually came from other continents and I hadn’t seen them for an extremely long time. Accordingly, 
-      while the main purpose of the wedding was to celebrate their marriage, what I liked the most, actually, was the 
-      opportunity to reconnect with my relatives and loved ones to share stories about my life and their lives. In that 
-      way I realized that, you know, I have a lot of relatives who I can depend on. I think even my cousin and his 
-      fiance appreciated that realization as well, even though, like, the whole point of the event was to celebrate 
-      their love and commitment to one another.'
-      "answer_score": 4,
-      "criteria": {
-        "fluency": "Краткое поведение, хороший темп с паузами, достаточно сложный слова и конструкций.",
-        "vocabulary and grammar": "Хорошая проработка слова и грамматики, но могут быть некоторые ошибки в формизации.",
-        "organization": "Вывод очень понятен, структура ответ проряется, но быстрее бывает короче."
-      }
-    },
-    {
-      "answer_id": 2,
-      "db_task": ...
-      "student_answer": ...
-      "answer_score": int,
-      "criteria": {
-        "fluency": ...
-        "vocabulary and grammar": ...
-        "organization": ...
-        }
-    }
-    ...
-    ],
-  "total_score": int,
-  "max_score": 20
-}
+After feedback generation and validation, `start.py` displays the results in a user-friendly format:
+
 ```
+Feedback generated!
+
+Task #1:
+    Task: Thank you for speaking with me today...
+    Your answer: The last big event I attended was my cousin’s wedding...
+    Score: 4
+    Criteria:
+    - fluency: Краткое поведение, хороший темп с паузами, достаточно сложный слова и конструкций.
+    - vocabulary and grammar: Хорошая проработка слова и грамматики, но могут быть некоторые ошибки в формизации.
+    - organization: Вывод очень понятен, структура ответа проглядывается, но можно короче.
+
+Task #2:
+    Task: ...
+    Your answer: ...
+    Score: ...
+    Criteria:
+    - fluency: ...
+    - vocabulary and grammar: ...
+    - organization: ...
+...
+
+Total score: ... / 20
+```
+The output includes:
+
+- **Task #N:** answer number.
+- **Task:** original task transcript (if enabled).
+- **Your answer:** user's response transcript (if enabled).
+- **Score:** score assigned to the answer.
+- **Criteria:** individual feedback for each assessment criterion.
+- **Total score:** sum of all answer scores and the maximum possible score.
+
+The task transcript and user's answer transcript can be included or omitted using the corresponding command-line 
+options (`--output-task-transcript` or `--output-answer-transcript`). The application also supports raw JSON output 
+using the `--raw-output` option.
 
 ### 4. Environment variables
 
@@ -195,6 +229,30 @@ by My Speaking Score. This resource was used as a reference for defining the eva
 for both speaking task types.
 
 The original materials were adapted and organized into a local dataset for the project. The evaluation criteria were also adapted to support automated feedback generation using a local language model. The resulting scoring system is intended for practice and educational purposes and does not represent an official TOEFL or ETS scoring system.
+
+## Future Development
+
+The following improvements are planned for future releases:
+
+- **Feedback Quality:** Improve the accuracy and consistency of LLM-generated feedback and scoring.
+- **Speech Analysis:** Enhance the use of pause metrics and timestamps to provide more detailed feedback on speech 
+fluency, timing, and delivery.
+- **Task Database Expansion:** Add more practice tasks and audio recordings for both speaking task types and add 
+speaking tasks of other international language exams.
+- **API Development:** Develop an API to allow integration with external applications and services.
+
+## AI Usage
+
+During the development of this project, the team used several AI tools as assistants for specific development tasks: 
+Qwen... ([Qwen](https://chat.qwen.ai/)), DeepSeek-... ([DeepSeek](https://chat.deepseek.com/)), and GPT-6.2 Astra 
+([ChatGPT](https://chatgpt.com/)). These tools were used for:
+
+- **Test Development:** Determine which functions and edge cases should be covered by unit tests.
+- **LLM Module Architecture:** Refining the overall structure of the LLM module, including some of its components and 
+- their responsibilities.
+- **Output Validation:** Developing the structure and validation logic of `validators.py`.
+
+All AI-generated code and suggestions were reviewed, tested, and adapted by the team to meet the project's requirements.
 
 ## Contributing
 
