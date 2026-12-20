@@ -193,8 +193,7 @@ The output includes:
 - **Criteria:** individual feedback for each assessment criterion.
 - **Total score:** sum of all answer scores and the maximum possible score.
 
-The task transcript and user's answer transcript can be included or omitted using the corresponding command-line 
-options (`--output-task-transcript` or `--output-answer-transcript`). The application also supports raw JSON output 
+The task transcript and user's answer transcript can be included in the feedback using the corresponding command-line arguments (`--output-task-transcript` or `--output-answer-transcript`). The application also supports raw JSON output 
 using the `--raw-output` option.
 
 ### 4. Environment variables
@@ -243,8 +242,7 @@ speaking tasks of other international language exams.
 
 ## AI Usage
 
-During the development of this project, the team used several AI tools as assistants for specific development tasks: 
-Qwen... ([Qwen](https://chat.qwen.ai/)), DeepSeek-... ([DeepSeek](https://chat.deepseek.com/)), and GPT-6.2 Astra 
+During the development of this project, the team used several AI tools as assistants for specific development tasks: DeepSeek-V4.1-Flash-1017 ([DeepSeek](https://chat.deepseek.com/)) and GPT-6.2 Astra 
 ([ChatGPT](https://chatgpt.com/)). These tools were used for:
 
 - **Test Development:** Determine which functions and edge cases should be covered by unit tests.
