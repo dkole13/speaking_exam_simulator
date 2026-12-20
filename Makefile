@@ -1,4 +1,4 @@
-.PHONY: init sync test check
+.PHONY: init sync test check db repetition interview
 
 init:
 	uv sync
@@ -18,7 +18,7 @@ db:
 	uv run scripts/create_db.py
 
 repetition:
-	uv run src.start repetition
+	uv run python -m src.start repetition
 
 interview:
-	uv run src.start interview
+	uv run python -m src.start interview
