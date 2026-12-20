@@ -47,6 +47,7 @@ speaking_exam_simulator/
 │   ├── test_create_db.py            # Tests database creation and corpus processing.
 │   ├── test_generation.py           # Tests LLM feedback generation.
 │   └── test_wer.py                  # Tests WER counting.
+├── .env.example                     # Example of .env file for customizing LLM settings.
 ├── .gitignore                       # Specifies files and directories excluded from version control.
 ├── .pre-commit-config.yaml          # Configures pre-commit hooks for code quality checks.
 ├── .python-version                  # Specifies the Python version used by the project.
